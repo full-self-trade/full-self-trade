@@ -36,6 +36,21 @@ def export_story() -> list[dict]:
     eps = episodes()[-50:]
     if SITE.parent.exists():
         SITE.write_text(json.dumps({"episodes": eps}, indent=1))
+        from xml.sax.saxutils import escape
+        items = "".join(
+            f"<item><title>{escape(e['title'])}</title>"
+            f"<link>https://fst.sok.lv/</link>"
+            f"<guid>{escape(e['ts'])}</guid>"
+            f"<pubDate>{escape(e['ts'])}</pubDate>"
+            f"<description>{escape(e['body'])}</description></item>"
+            for e in reversed(eps))
+        (SITE.parent / "rss.xml").write_text(
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<rss version="2.0"><channel>'
+            "<title>Full Self Trade³ — the serial</title>"
+            "<link>https://fst.sok.lv/</link>"
+            "<description>Five AI heads vs a monkey, hourly episodes.</description>"
+            f"{items}</channel></rss>")
     return eps
 
 
