@@ -23,7 +23,8 @@ class League:
         for v in views:
             self.journal.append("view", {"head": v.head, "symbol": symbol,
                                          "score": v.score, "rationale": v.rationale})
-        score = council(views)
+        from .evolve import load_weights
+        score = council(views, load_weights())
 
         # Council: trade only on a clear signal.
         if score > 0.3 and symbol not in self.accounts["council"].positions:

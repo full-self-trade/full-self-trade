@@ -1,0 +1,50 @@
+"""Self-scoring and bounded weight evolution, every 4 hours.
+
+Deterministic: a head earns when its score sign matched the next cycle's
+price move for that symbol. Weights move in small bounded steps.
+"""
+import json
+from pathlib import Path
+
+from .heads import HEADS
+
+JOURNAL = Path("data/journal.jsonl")
+WEIGHTS = Path("data/weights.json")
+STEP, LO, HI = 0.05, 0.2, 3.0
+
+
+def load_weights() -> dict:
+    if WEIGHTS.exists():
+        return json.loads(WEIGHTS.read_text())
+    return {h: 1.0 for h in HEADS}
+
+
+def score_heads(journal: Path = JOURNAL) -> dict:
+    rows = [json.loads(l) for l in journal.read_text().splitlines()] \
+        if journal.exists() else []
+    cycles = [r for r in rows if r.get("kind") == "cycle"]
+    views = [r for r in rows if r.get("kind") == "view"]
+    hits = {h: 0.0 for h in HEADS}
+    for i, cyc in enumerate(cycles[:-1]):
+        nxt = cycles[i + 1]
+        if nxt["symbol"] != cyc["symbol"]:
+            continue
+        move = nxt["price"] - cyc["price"]
+        for v in views:
+            if v["ts"][:13] == cyc["ts"][:13] and v["symbol"] == cyc["symbol"]:
+                hits[v["head"]] += (1 if (v["score"] > 0) == (move > 0)
+                                    and v["score"] != 0 else -1)
+    return hits
+
+
+def evolve() -> dict:
+    weights, hits = load_weights(), score_heads()
+    for h in HEADS:
+        weights[h] = min(HI, max(LO, weights[h] + STEP * hits[h]))
+    WEIGHTS.parent.mkdir(exist_ok=True)
+    WEIGHTS.write_text(json.dumps(weights, indent=1))
+    return {"weights": weights, "hits": hits}
+
+
+if __name__ == "__main__":
+    print(evolve())
