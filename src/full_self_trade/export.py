@@ -17,4 +17,6 @@ def export(journal: Path = JOURNAL, site: Path = SITE) -> dict:
     payload = {"cycles": cycles[-100:], "latest": cycles[-1] if cycles else None}
     if site.parent.exists():
         site.write_text(json.dumps(payload, indent=1))
+    from .story import export_story
+    export_story()
     return payload
