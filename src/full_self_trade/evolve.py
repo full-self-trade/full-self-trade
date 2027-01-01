@@ -25,9 +25,11 @@ def score_heads(journal: Path = JOURNAL) -> dict:
     cycles = [r for r in rows if r.get("kind") == "cycle"]
     views = [r for r in rows if r.get("kind") == "view"]
     hits = {h: 0.0 for h in HEADS}
-    for i, cyc in enumerate(cycles[:-1]):
-        nxt = cycles[i + 1]
-        if nxt["symbol"] != cyc["symbol"]:
+    for i, cyc in enumerate(cycles):
+        # Next cycle of the same symbol, whenever rotation brings it back.
+        nxt = next((c for c in cycles[i + 1:] if c["symbol"] == cyc["symbol"]),
+                   None)
+        if nxt is None:
             continue
         move = nxt["price"] - cyc["price"]
         for v in views:
