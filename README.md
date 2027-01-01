@@ -61,3 +61,11 @@ Paper trading research. Not financial advice. Past paper performance
 guarantees nothing, least of all future paper performance.
 
 MIT licensed. Built in the open by Sergejs Krastiņš (KraSer) with Muse.
+
+## Referrals
+
+Sergejs' referral links. If you sign up through them, he may receive a
+bonus; it costs you nothing extra and funds the paper league's coffee.
+
+- Bitget: https://www.bitget.com/en/referral/register?from=referral&clacCode=P0MW45AY
+- Robinhood Europe: https://join.robinhood.com/eu_crypto/hood-a5f9f882f/
