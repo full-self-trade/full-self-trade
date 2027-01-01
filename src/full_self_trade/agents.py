@@ -32,8 +32,7 @@ async def _ask_head(client, head: str, symbol: str, price: float) -> View:
     )
     result = call_model(
         client,
-        {"model": MODEL, "input": prompt},
-        {"stop_when": step_count_is(1)},
+        {"model": MODEL, "input": prompt, "stop_when": step_count_is(1)},
     )
     text = await result.get_text()
     match = re.search(r"\{.*\}", text, re.S)
