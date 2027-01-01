@@ -22,12 +22,18 @@ HEAD_BRIEFS = {
 }
 
 
-async def _ask_head(client, head: str, symbol: str, price: float) -> View:
+async def _ask_head(client, head: str, symbol: str, price: float,
+                    context: dict | None = None) -> View:
     from openrouter_agent import call_model, step_count_is
 
+    ctx = ""
+    if context:
+        ctx = (f" 24h change {context['change24h_pct']}%, range "
+               f"{context['low24h']}-{context['high24h']}, "
+               f"quote volume ${context['quote_volume24h']:,.0f}.")
     prompt = (
         f"You are the {head} analyst head ({HEAD_BRIEFS[head]}) in a paper-trading "
-        f"league. {symbol} trades at {price}. Reply with ONLY JSON: "
+        f"league. {symbol} trades at {price}.{ctx} Reply with ONLY JSON: "
         '{"score": <-1..1>, "rationale": "<one short sentence>"}'
     )
     result = call_model(
@@ -41,19 +47,21 @@ async def _ask_head(client, head: str, symbol: str, price: float) -> View:
     return View(head, symbol, score, str(data.get("rationale", ""))[:200])
 
 
-async def _all_heads(symbol: str, price: float) -> list[View]:
+async def _all_heads(symbol: str, price: float,
+                     context: dict | None = None) -> list[View]:
     from openrouter_agent import OpenRouter
 
     client = OpenRouter(api_key=os.environ["OPENROUTER_API_KEY"])
     return list(await asyncio.gather(
-        *(_ask_head(client, h, symbol, price) for h in HEADS)))
+        *(_ask_head(client, h, symbol, price, context) for h in HEADS)))
 
 
-def agent_views(symbol: str, price: float) -> list[View]:
+def agent_views(symbol: str, price: float,
+                context: dict | None = None) -> list[View]:
     if not os.environ.get("OPENROUTER_API_KEY"):
         return stub_views(symbol)
     try:
-        return asyncio.run(_all_heads(symbol, price))
+        return asyncio.run(_all_heads(symbol, price, context))
     except Exception as exc:  # free tier: expect weather
         return [View(h, symbol, 0.0, f"agent unavailable: {type(exc).__name__}")
                 for h in HEADS]

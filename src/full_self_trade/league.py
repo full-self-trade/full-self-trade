@@ -16,9 +16,10 @@ class League:
         }
         self._rng = random.Random(42)
 
-    def cycle(self, symbol: str, price: float) -> dict:
+    def cycle(self, symbol: str, price: float,
+              context: dict | None = None) -> dict:
         prices = {symbol: price}
-        views = agent_views(symbol, price)
+        views = agent_views(symbol, price, context)
         for v in views:
             self.journal.append("view", {"head": v.head, "symbol": symbol,
                                          "score": v.score, "rationale": v.rationale})
