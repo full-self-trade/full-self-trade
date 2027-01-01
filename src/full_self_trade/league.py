@@ -46,4 +46,6 @@ class League:
                  for name, acc in self.accounts.items()}
         self.journal.append("cycle", {"symbol": symbol, "price": price,
                                       "council_score": score, "equity": table})
+        from .export import export
+        export()
         return table
