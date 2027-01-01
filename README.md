@@ -69,3 +69,12 @@ bonus; it costs you nothing extra and funds the paper league's coffee.
 
 - Bitget: https://www.bitget.com/en/referral/register?from=referral&clacCode=P0MW45AY
 - Robinhood Europe: https://join.robinhood.com/eu_crypto/hood-a5f9f882f/
+
+
+## Beat the monkey
+
+Five AI heads trade paper money against buy-and-hold, a deterministic bot
+and a random monkey. If the council cannot beat the monkey, the monkey
+keeps the crown. Live table: https://fst.sok.lv
+
+Fork it, mutate it, send a pull request. The league accepts challengers.
