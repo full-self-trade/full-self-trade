@@ -1,0 +1,60 @@
+"""OpenRouter heads: five analysts on the free-models router.
+
+Public data only goes to free-tier models (charter rule 8).
+No key or any failure -> neutral stub views; the league never crashes
+because a free model had a bad hour.
+"""
+import asyncio
+import json
+import os
+import re
+
+from .heads import HEADS, View, stub_views
+
+MODEL = os.environ.get("FST_MODEL", "openrouter/free")
+
+HEAD_BRIEFS = {
+    "macro": "macro regime: rates, dollar, risk appetite",
+    "onchain": "on-chain flows, exchange reserves, whale movement",
+    "sentiment": "market sentiment, funding, fear and greed",
+    "technical": "technical picture: trend, momentum, volatility",
+    "news": "latest crypto and market news flow",
+}
+
+
+async def _ask_head(client, head: str, symbol: str, price: float) -> View:
+    from openrouter_agent import call_model, step_count_is
+
+    prompt = (
+        f"You are the {head} analyst head ({HEAD_BRIEFS[head]}) in a paper-trading "
+        f"league. {symbol} trades at {price}. Reply with ONLY JSON: "
+        '{"score": <-1..1>, "rationale": "<one short sentence>"}'
+    )
+    result = call_model(
+        client,
+        {"model": MODEL, "input": prompt},
+        {"stop_when": step_count_is(1)},
+    )
+    text = await result.get_text()
+    match = re.search(r"\{.*\}", text, re.S)
+    data = json.loads(match.group(0)) if match else {}
+    score = max(-1.0, min(1.0, float(data.get("score", 0.0))))
+    return View(head, symbol, score, str(data.get("rationale", ""))[:200])
+
+
+async def _all_heads(symbol: str, price: float) -> list[View]:
+    from openrouter_agent import OpenRouter
+
+    client = OpenRouter(api_key=os.environ["OPENROUTER_API_KEY"])
+    return list(await asyncio.gather(
+        *(_ask_head(client, h, symbol, price) for h in HEADS)))
+
+
+def agent_views(symbol: str, price: float) -> list[View]:
+    if not os.environ.get("OPENROUTER_API_KEY"):
+        return stub_views(symbol)
+    try:
+        return asyncio.run(_all_heads(symbol, price))
+    except Exception as exc:  # free tier: expect weather
+        return [View(h, symbol, 0.0, f"agent unavailable: {type(exc).__name__}")
+                for h in HEADS]

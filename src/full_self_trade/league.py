@@ -1,7 +1,8 @@
 """The league: heads, council, benchmarks — one hourly cycle."""
 import random
 
-from .heads import council, stub_views
+from .agents import agent_views
+from .heads import council
 from .journal import Journal
 from .paper import PaperAccount
 
@@ -17,7 +18,10 @@ class League:
 
     def cycle(self, symbol: str, price: float) -> dict:
         prices = {symbol: price}
-        views = stub_views(symbol)
+        views = agent_views(symbol, price)
+        for v in views:
+            self.journal.append("view", {"head": v.head, "symbol": symbol,
+                                         "score": v.score, "rationale": v.rationale})
         score = council(views)
 
         # Council: trade only on a clear signal.

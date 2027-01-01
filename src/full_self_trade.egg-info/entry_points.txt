@@ -1,0 +1,2 @@
+[console_scripts]
+fst = full_self_trade.cli:main
