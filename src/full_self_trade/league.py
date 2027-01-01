@@ -1,0 +1,44 @@
+"""The league: heads, council, benchmarks — one hourly cycle."""
+import random
+
+from .heads import council, stub_views
+from .journal import Journal
+from .paper import PaperAccount
+
+
+class League:
+    def __init__(self, journal: Journal | None = None) -> None:
+        self.journal = journal or Journal()
+        self.accounts = {
+            name: PaperAccount(name)
+            for name in ("council", "buy-and-hold", "monkey", "sok-trade")
+        }
+        self._rng = random.Random(42)
+
+    def cycle(self, symbol: str, price: float) -> dict:
+        prices = {symbol: price}
+        views = stub_views(symbol)
+        score = council(views)
+
+        # Council: trade only on a clear signal.
+        if score > 0.3 and symbol not in self.accounts["council"].positions:
+            self.journal.append("fill", self.accounts["council"].buy(
+                symbol, price, self.accounts["council"].cash * 0.1))
+        elif score < -0.3:
+            self.journal.append("fill", self.accounts["council"].sell_all(symbol, price))
+
+        # Benchmarks.
+        bh = self.accounts["buy-and-hold"]
+        if symbol not in bh.positions:
+            self.journal.append("fill", bh.buy(symbol, price, bh.cash * 0.99))
+        monkey = self.accounts["monkey"]
+        if self._rng.random() < 0.5 and symbol not in monkey.positions:
+            self.journal.append("fill", monkey.buy(symbol, price, monkey.cash * 0.1))
+        elif symbol in monkey.positions:
+            self.journal.append("fill", monkey.sell_all(symbol, price))
+
+        table = {name: round(acc.mark(prices), 2)
+                 for name, acc in self.accounts.items()}
+        self.journal.append("cycle", {"symbol": symbol, "price": price,
+                                      "council_score": score, "equity": table})
+        return table

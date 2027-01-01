@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "full-self-trade"
+version = "0.1.0"
+description = "Full Self Trading (Supervised): a self-learning paper-trading league on three free tiers"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+agents = ["openrouter-agent-sdk>=0.8.3"]
+
+[project.scripts]
+fst = "full_self_trade.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
