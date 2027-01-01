@@ -10,10 +10,8 @@ from .paper import PaperAccount
 class League:
     def __init__(self, journal: Journal | None = None) -> None:
         self.journal = journal or Journal()
-        self.accounts = {
-            name: PaperAccount(name)
-            for name in ("council", "buy-and-hold", "monkey", "sok-trade")
-        }
+        from .state import load_accounts
+        self.accounts = load_accounts()
         self._rng = random.Random(42)
 
     def cycle(self, symbol: str, price: float,
@@ -43,8 +41,18 @@ class League:
         elif symbol in monkey.positions:
             self.journal.append("fill", monkey.sell_all(symbol, price))
 
+        from .market import fetch_price
+        for acc in self.accounts.values():
+            for held in acc.positions:
+                if held not in prices:
+                    try:
+                        prices[held] = fetch_price(held)
+                    except Exception:
+                        prices[held] = 0.0
         table = {name: round(acc.mark(prices), 2)
                  for name, acc in self.accounts.items()}
+        from .state import save_accounts
+        save_accounts(self.accounts)
         self.journal.append("cycle", {"symbol": symbol, "price": price,
                                       "council_score": score, "equity": table})
         from .export import export
