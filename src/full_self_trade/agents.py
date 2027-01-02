@@ -13,6 +13,20 @@ from .heads import HEADS, View, stub_views
 
 MODEL = os.environ.get("FST_MODEL", "openrouter/free")
 
+
+def calendar_context() -> str:
+    """Seasonality the heads should know; small effects, honest weights."""
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    month = now.strftime("%B")
+    weekend = "weekend, crypto usually quieter" if now.weekday() >= 5 else "weekday"
+    return (f" Calendar: {month} {now.year}, {weekend}. Seasonality: "
+            "January BTC median +0.7%, gold strongest month; February BTC "
+            "friendlier (+9.9% avg); September weak; Sell in May shrank "
+            "after publication; 2027 is year 3 of the US presidential "
+            "cycle (S&P 500 +17.2% avg since 1950, small sample). "
+            "Treat calendar effects as weak priors, not signals.")
+
 HEAD_BRIEFS = {
     "macro": "macro regime: rates, dollar, risk appetite",
     "onchain": "on-chain flows, exchange reserves, whale movement",
@@ -33,7 +47,7 @@ async def _ask_head(client, head: str, symbol: str, price: float,
                f"quote volume ${context['quote_volume24h']:,.0f}.")
     prompt = (
         f"You are the {head} analyst head ({HEAD_BRIEFS[head]}) in a paper-trading "
-        f"league. {symbol} trades at {price}.{ctx} Reply with ONLY JSON: "
+        f"league. {symbol} trades at {price}.{ctx}{calendar_context()} Reply with ONLY JSON: "
         '{"score": <-1..1>, "rationale": "<one short sentence>"}'
     )
     result = call_model(
