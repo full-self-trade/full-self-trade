@@ -37,7 +37,7 @@ HEAD_BRIEFS = {
 
 
 async def _ask_head(client, head: str, symbol: str, price: float,
-                    context: dict | None = None) -> View:
+                    context: dict | None = None, brief: str = "") -> View:
     from openrouter_agent import call_model, step_count_is
 
     ctx = ""
@@ -47,7 +47,8 @@ async def _ask_head(client, head: str, symbol: str, price: float,
                f"quote volume ${context['quote_volume24h']:,.0f}.")
     prompt = (
         f"You are the {head} analyst head ({HEAD_BRIEFS[head]}) in a paper-trading "
-        f"league. {symbol} trades at {price}.{ctx}{calendar_context()} Reply with ONLY JSON: "
+        f"league. {symbol} trades at {price}.{ctx}{calendar_context()} "
+        f"Live {head} data: {brief[:1000]} Reply with ONLY JSON: "
         '{"score": <-1..1>, "rationale": "<one short sentence>"}'
     )
     result = call_model(
@@ -66,8 +67,11 @@ async def _all_heads(symbol: str, price: float,
     from openrouter_agent import OpenRouter
 
     client = OpenRouter(api_key=os.environ["OPENROUTER_API_KEY"])
+    from .signal import head_briefs
+    briefs = head_briefs(symbol)
     return list(await asyncio.gather(
-        *(_ask_head(client, h, symbol, price, context) for h in HEADS)))
+        *(_ask_head(client, h, symbol, price, context, briefs.get(h, ""))
+          for h in HEADS)))
 
 
 def agent_views(symbol: str, price: float,
