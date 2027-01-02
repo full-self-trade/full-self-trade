@@ -40,9 +40,11 @@ def score_heads(journal: Path = JOURNAL) -> dict:
 
 
 def evolve() -> dict:
-    weights, hits = load_weights(), score_heads()
-    for h in HEADS:
-        weights[h] = min(HI, max(LO, weights[h] + STEP * hits[h]))
+    # Idempotent: score_heads() counts the whole journal, so weights are
+    # rebuilt from the 1.0 base each time. Adding STEP*hits onto the
+    # previous weights would re-apply every past hit every 4 hours.
+    hits = score_heads()
+    weights = {h: min(HI, max(LO, 1.0 + STEP * hits[h])) for h in HEADS}
     WEIGHTS.parent.mkdir(exist_ok=True)
     WEIGHTS.write_text(json.dumps(weights, indent=1))
     return {"weights": weights, "hits": hits}

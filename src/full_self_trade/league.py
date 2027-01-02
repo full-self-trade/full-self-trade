@@ -12,7 +12,14 @@ class League:
         self.journal = journal or Journal()
         from .state import load_accounts
         self.accounts = load_accounts()
-        self._rng = random.Random(42)
+        # Seed by completed cycles: a fresh Random(42) in every hourly
+        # process always drew the same first number, so the monkey
+        # never traded. 42+cycle keeps the sequence public/reproducible.
+        done = 0
+        if self.journal.path.exists():
+            done = sum(1 for line in self.journal.path.read_text().splitlines()
+                       if '"kind": "cycle"' in line)
+        self._rng = random.Random(42 + done)
 
     def cycle(self, symbol: str, price: float,
               context: dict | None = None) -> dict:
@@ -31,7 +38,8 @@ class League:
         elif score < -0.3:
             self.journal.append("fill", self.accounts["council"].sell_all(symbol, price))
 
-        # Benchmarks.
+        # Monkey: same timing and 10% size as the council, random direction.
+        # The only difference from the council is the brain.
         monkey = self.accounts["monkey"]
         if self._rng.random() < 0.5 and symbol not in monkey.positions:
             self.journal.append("fill", monkey.buy(symbol, price, monkey.cash * 0.1))
