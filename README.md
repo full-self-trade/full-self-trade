@@ -44,7 +44,7 @@ self-modification of code without human review.
 - A league of strategies competes for virtual capital, one cycle per hour.
 - Five analyst heads (fundamental + technical) propose; the council decides.
 - A deterministic risk manager — code, not an LLM — has the final word.
-- Benchmarks are mandatory: buy-and-hold, a random monkey, and the
+- Benchmarks are mandatory: a random monkey and the
   deterministic `sok-trade` contour. Beating the monkey is the first title.
 - Paper engine with fees and slippage, append-only journal, public reports.
 - Evolution is versioned: agents propose mutations, Muse reviews, tests and
@@ -73,7 +73,7 @@ bonus; it costs you nothing extra and funds the paper league's coffee.
 
 ## Beat the monkey
 
-Five AI heads trade paper money against buy-and-hold, a deterministic bot
+Five AI heads trade paper money against a deterministic bot
 and a random monkey. If the council cannot beat the monkey, the monkey
 keeps the crown. Live table: https://fst.sok.lv
 
