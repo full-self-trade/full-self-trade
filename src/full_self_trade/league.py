@@ -38,6 +38,10 @@ class League:
         elif score < -0.3:
             self.journal.append("fill", self.accounts["council"].sell_all(symbol, price))
 
+        # Buy-and-hold: 10% on first sight of a symbol, never sells.
+        bh = self.accounts["buy-and-hold"]
+        if symbol not in bh.positions:
+            self.journal.append("fill", bh.buy(symbol, price, bh.cash * 0.1))
         # Monkey: same timing and 10% size as the council, random direction.
         # The only difference from the council is the brain.
         monkey = self.accounts["monkey"]

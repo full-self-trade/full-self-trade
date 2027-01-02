@@ -5,7 +5,7 @@ from pathlib import Path
 from .paper import PaperAccount
 
 STATE = Path("data/state.json")
-NAMES = ("council", "monkey", "sok-trade")
+NAMES = ("council", "buy-and-hold", "monkey", "sok-trade")
 
 
 def load_accounts(path: Path = STATE) -> dict[str, PaperAccount]:
