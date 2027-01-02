@@ -31,12 +31,29 @@ class League:
         from .evolve import load_weights
         score = council(views, load_weights())
 
-        # Council: trade only on a clear signal.
-        if score > 0.3 and symbol not in self.accounts["council"].positions:
-            self.journal.append("fill", self.accounts["council"].buy(
-                symbol, price, self.accounts["council"].cash * 0.1))
-        elif score < -0.3:
-            self.journal.append("fill", self.accounts["council"].sell_all(symbol, price))
+        # Council discipline: costs eat weak signals, so the bar is 0.45,
+        # no buying against the 7-day trend, size scaled by volatility,
+        # 6h cooldown per symbol after any council fill.
+        from .market import fetch_trend
+        try:
+            trend = fetch_trend(symbol)
+        except Exception:
+            trend = {}
+        recent = 0
+        if self.journal.path.exists():
+            lines = self.journal.path.read_text().splitlines()[-400:]
+            recent = sum(1 for line in lines
+                         if '"kind": "fill"' in line and '"account": "council"' in line
+                         and f'"symbol": "{symbol}"' in line)
+        vol = trend.get("daily_vol_pct") or 3.0
+        size = max(0.03, min(0.10, 0.10 * 3.0 / max(vol, 0.5)))
+        against_trend = bool(trend.get("ma7")) and price < trend["ma7"]
+        if (score > 0.45 and symbol not in self.accounts["council"].positions
+                and not against_trend and recent == 0):
+            self.journal.append("fill", {"account": "council", **self.accounts["council"].buy(
+                symbol, price, self.accounts["council"].cash * size)})
+        elif score < -0.45:
+            self.journal.append("fill", {"account": "council", **self.accounts["council"].sell_all(symbol, price)})
 
         # Buy-and-hold: 10% on first sight of a symbol, never sells.
         bh = self.accounts["buy-and-hold"]
