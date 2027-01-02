@@ -27,12 +27,20 @@ def calendar_context() -> str:
             "cycle (S&P 500 +17.2% avg since 1950, small sample). "
             "Treat calendar effects as weak priors, not signals.")
 
+# Frameworks adapted from Bitget Signal skills (MIT): macro-analyst,
+# market-intel, sentiment-analyst, technical-analysis, news-briefing.
 HEAD_BRIEFS = {
-    "macro": "macro regime: rates, dollar, risk appetite",
-    "onchain": "on-chain flows, exchange reserves, whale movement",
-    "sentiment": "market sentiment, funding, fear and greed",
-    "technical": "technical picture: trend, momentum, volatility",
-    "news": "latest crypto and market news flow",
+    "macro": "risk-on or risk-off: is the macro backdrop a tailwind or "
+             "headwind? Fed, yields, DXY, inflation cooling or heating",
+    "onchain": "where capital flows: institutions, ETF flows, DeFi TVL, "
+               "cycle position, on-chain health charts cannot show",
+    "sentiment": "where the crowd stands: mood index, derivatives "
+                 "positioning, funding; surface divergences, not price echo",
+    "technical": "23 indicators, 6 categories: trend, volatility, "
+                 "oscillator, volume, momentum, support/resistance; "
+                 "read evolution, not one point",
+    "news": "what matters in world news and why it matters for markets; "
+            "filter headlines, do not dump them",
 }
 
 
